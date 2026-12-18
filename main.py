@@ -18,6 +18,8 @@ random cases vs a brute-force first-occurrence oracle, all matching;
 import os
 
 ENTRY = r"""// main.mjs — CSV dedupe in one pass: read once, Set, write once.
+// Whole lines are compared exactly; no field parsing, no per-row work
+// beyond one Set insertion, so large files stay a single fast scan.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 for (const name of readdirSync('/input')) {
@@ -25,7 +27,8 @@ for (const name of readdirSync('/input')) {
   const lines = readFileSync(`/input/${name}`, 'utf8').split('\n');
   if (lines.at(-1) === '') lines.pop(); // ignore one trailing empty line
   // A Set keeps each whole line's first occurrence, in original order:
-  // the header prints once unchanged, exact duplicate data rows vanish.
+  // the header prints once unchanged, exact duplicate data rows vanish,
+  // and an interior empty row survives exactly once, like any other row.
   const unique = [...new Set(lines)];
   writeFileSync(`/output/${name.slice(0, -3)}.out`,
     unique.length ? unique.join('\n') + '\n' : '');
